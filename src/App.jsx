@@ -171,7 +171,7 @@ function App() {
       {/* Legend */}
       <div className="absolute right-6 top-20 bg-black/50 backdrop-blur-lg text-white px-5 py-4 rounded-xl shadow-xl text-sm border border-white/20">
 
-        <div className="font-bold mb-2 text-center">Legend</div>
+        <div className="font-bold mb-2 text-center">Node Color Guide</div>
 
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 rounded-full bg-white border"></div>
