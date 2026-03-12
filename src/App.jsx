@@ -15,6 +15,7 @@ function App() {
   const [rotationNodes, setRotationNodes] = useState([])
 
   const [searchNode, setSearchNode] = useState(null)
+  const [searchMessage, setSearchMessage] = useState("")
 
   const [rotationLabel, setRotationLabel] = useState("")
   const [rotationArrow, setRotationArrow] = useState("")
@@ -51,44 +52,35 @@ function App() {
 
       if (rotationStep) {
 
-        // highlight nodes involved
         setRotationNodes([rotationStep.node])
         setRotationNode(rotationStep.node)
 
         if (rotationStep.message.includes("LL")) {
-  setRotationLabel("LL Rotation")
-  setRotationArrow("↻")
-}
+          setRotationLabel("LL Rotation")
+          setRotationArrow("↻")
+        }
+        else if (rotationStep.message.includes("RR")) {
+          setRotationLabel("RR Rotation")
+          setRotationArrow("↺")
+        }
+        else if (rotationStep.message.includes("LR")) {
+          setRotationLabel("LR Rotation")
+          setRotationArrow("↻↺")
+        }
+        else if (rotationStep.message.includes("RL")) {
+          setRotationLabel("RL Rotation")
+          setRotationArrow("↺↻")
+        }
 
-else if (rotationStep.message.includes("RR")) {
-  setRotationLabel("RR Rotation")
-  setRotationArrow("↺")
-}
-
-else if (rotationStep.message.includes("LR")) {
-  setRotationLabel("LR Rotation")
-  setRotationArrow("↻↺")
-}
-
-else if (rotationStep.message.includes("RL")) {
-  setRotationLabel("RL Rotation")
-  setRotationArrow("↺↻")
-}
-
-        // pause to show imbalance
         setTimeout(() => {
-
           setRoot(JSON.parse(JSON.stringify(newRoot)))
-
         }, 700)
 
         setTimeout(() => {
-
           setRotationNode(null)
-setRotationNodes([])
-setRotationLabel("")
-setRotationArrow("")
-
+          setRotationNodes([])
+          setRotationLabel("")
+          setRotationArrow("")
         }, 2000)
 
       } else {
@@ -129,6 +121,7 @@ setRotationArrow("")
         current = current.right
     }
 
+    // animate traversal
     path.forEach((nodeValue, index) => {
 
       setTimeout(() => {
@@ -138,7 +131,20 @@ setRotationArrow("")
     })
 
     setTimeout(() => {
+
+      if (!current) {
+        setSearchMessage(`❌ Value ${val} not found in the tree`)
+      }
+      else {
+        setSearchMessage(`✅ Value ${val} found in the tree`)
+      }
+
       setSearchNode(null)
+
+      setTimeout(() => {
+        setSearchMessage("")
+      }, 2000)
+
     }, path.length * 700)
 
   }
@@ -150,6 +156,7 @@ setRotationArrow("")
     setRotationNode(null)
     setRotationNodes([])
     setSearchNode(null)
+    setSearchMessage("")
 
   }
 
@@ -162,7 +169,7 @@ setRotationArrow("")
       </h1>
 
       {/* Legend */}
-      <div className="absolute right-6 top-20 bg-black/40 backdrop-blur-md text-white px-4 py-3 rounded-lg shadow-lg text-sm">
+      <div className="absolute right-6 top-20 bg-black/50 backdrop-blur-lg text-white px-5 py-4 rounded-xl shadow-xl text-sm border border-white/20">
 
         <div className="font-bold mb-2 text-center">Legend</div>
 
@@ -195,19 +202,32 @@ setRotationArrow("")
         onClear={clearTree}
       />
 
-      {rotationLabel && (
-  <div className="text-center mt-4">
-
-    <div className="text-yellow-300 text-xl font-bold animate-pulse">
-      {rotationLabel}
-    </div>
-
-    <div className="text-4xl text-white mt-1">
-      {rotationArrow}
-    </div>
-
+      {/* Search result message */}
+      {searchMessage && (
+  <div
+    className={`text-center mt-4 text-lg font-bold ${
+      searchMessage.includes("not found")
+        ? "text-red-400"
+        : "text-green-400"
+    }`}
+  >
+    {searchMessage}
   </div>
 )}
+
+      {rotationLabel && (
+        <div className="text-center mt-4">
+
+          <div className="text-yellow-300 text-xl font-bold animate-pulse">
+            {rotationLabel}
+          </div>
+
+          <div className="text-4xl text-white mt-1">
+            {rotationArrow}
+          </div>
+
+        </div>
+      )}
 
       <TreeCanvas
         root={root}
