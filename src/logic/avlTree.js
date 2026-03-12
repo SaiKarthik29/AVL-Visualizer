@@ -11,7 +11,7 @@ export class AVLTree {
 
   constructor() {
     this.steps = []
-    this.path = []   // NEW: track insertion path
+    this.path = []   // track insertion path
   }
 
   height(node) {
@@ -22,13 +22,8 @@ export class AVLTree {
     return node ? this.height(node.left) - this.height(node.right) : 0
   }
 
+  // RIGHT ROTATION
   rightRotate(y) {
-
-    this.steps.push({
-      type: "rotation",
-      message: "Right Rotation (LL case)",
-      node: y.value
-    })
 
     const x = y.left
     const t2 = x.right
@@ -42,13 +37,8 @@ export class AVLTree {
     return x
   }
 
+  // LEFT ROTATION
   leftRotate(x) {
-
-    this.steps.push({
-      type: "rotation",
-      message: "Left Rotation (RR case)",
-      node: x.value
-    })
 
     const y = x.right
     const t2 = y.left
@@ -71,7 +61,7 @@ export class AVLTree {
 
     if (!node) return new AVLNode(value)
 
-    // Track path for animation
+    // track path for animation
     this.path.push(node.value)
 
     if (value < node.value) {
@@ -85,42 +75,50 @@ export class AVLTree {
 
     const balance = this.balance(node)
 
-    // LL
+    // LL ROTATION
     if (balance > 1 && value < node.left.value) {
+
       this.steps.push({
-        type: "imbalance",
-        message: "LL imbalance detected"
+        type: "rotation",
+        message: "LL Rotation",
+        node: node.value
       })
+
       return this.rightRotate(node)
     }
 
-    // RR
+    // RR ROTATION
     if (balance < -1 && value >= node.right.value) {
+
       this.steps.push({
-        type: "imbalance",
-        message: "RR imbalance detected"
+        type: "rotation",
+        message: "RR Rotation",
+        node: node.value
       })
+
       return this.leftRotate(node)
     }
 
-    // LR
+    // LR ROTATION
     if (balance > 1 && value >= node.left.value) {
 
       this.steps.push({
-        type: "imbalance",
-        message: "LR imbalance detected"
+        type: "rotation",
+        message: "LR Rotation",
+        node: node.value
       })
 
       node.left = this.leftRotate(node.left)
       return this.rightRotate(node)
     }
 
-    // RL
+    // RL ROTATION
     if (balance < -1 && value < node.right.value) {
 
       this.steps.push({
-        type: "imbalance",
-        message: "RL imbalance detected"
+        type: "rotation",
+        message: "RL Rotation",
+        node: node.value
       })
 
       node.right = this.rightRotate(node.right)
@@ -186,17 +184,21 @@ export class AVLTree {
 
     const balance = this.balance(node)
 
+    // LL
     if (balance > 1 && this.balance(node.left) >= 0)
       return this.rightRotate(node)
 
+    // LR
     if (balance > 1 && this.balance(node.left) < 0) {
       node.left = this.leftRotate(node.left)
       return this.rightRotate(node)
     }
 
+    // RR
     if (balance < -1 && this.balance(node.right) <= 0)
       return this.leftRotate(node)
 
+    // RL
     if (balance < -1 && this.balance(node.right) > 0) {
       node.right = this.rightRotate(node.right)
       return this.leftRotate(node)
